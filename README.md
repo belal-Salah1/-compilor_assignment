@@ -7,9 +7,10 @@ Converting the TINY flex scanner (Louden) into a C-Minus scanner. The code is in
 | Part | Status |
 |---|---|
 | Reserved words (`else if int return void while`) | Done (Person 1) |
-| Operators / special symbols | To do |
-| Comments (`/* ... */`) | To do |
-| Error handling | To do |
+| Operators / special symbols | Done (Person 2) |
+| `.cm` input file, program-file headers (`globals.h`, `util.c`, `scan.h`, `util.h`) | Done (Person 2) |
+| Comments (`/* ... */`) | Done (added with Person 2's work) |
+| Error handling | Partly done: `\r` is whitespace. Unterminated comment still to do |
 | Numbers and identifiers | Check only (TINY's rules already match) |
 | Parser (yacc) and syntax tree | Later phase |
 
@@ -38,11 +39,26 @@ Converting the TINY flex scanner (Louden) into a C-Minus scanner. The code is in
 | `util.c` | Lines 18-25 (8 `case` labels) -> 6, now lines 18-23. Line 112 `static indentno` -> `static int indentno` (now line 110). Lines below 25 shift up by 2. |
 | `scan.h`, `util.h`, `tiny.txt` | Unchanged |
 
+## Done: operators, special symbols and `.cm` input
+
+- Added the C-Minus symbols `+ - * / < <= > >= == != = ; , ( ) [ ] { }` as tokens, flex rules and `printToken` cases. Each prints as the symbol itself, e.g. `5: <=`.
+- `=` is now `ASSIGN` and `==` is `EQ` (TINY had `:=` and `=`). `{` is now `LBRACE`, no longer TINY's comment start.
+- Comments `/* ... */` are skipped, including multi-line ones (line numbers stay correct). `\r` is now whitespace, so CRLF test files work.
+- `main()` takes the input file as an argument (`./scanner file.cm`) instead of the fixed `tiny.txt`. `tiny.txt` is no longer read.
+- Header comments in `globals.h`, `util.c`, `scan.h`, `util.h` and `TINY.flex` now say C-Minus.
+
+### What changed
+
+| File | Change |
+|---|---|
+| `globals.h` | Special-symbols line of the enum replaced with `ASSIGN, EQ, LT, LTE, GT, GTE, NEQ, PLUS, MINUS, TIMES, OVER, LPAREN, RPAREN, LBRACKET, RBRACKET, LBRACE, RBRACE, SEMI, COMMA`. Header comment. |
+| `TINY.flex` | Symbol rules and the `/* ... */` rule added (before the identifier rule), TINY's `:=`, `=` and `{` rules removed, whitespace is `[ \t\r]+`, `getToken()` and `main()` rewritten. |
+| `util.c` | The symbol `case` labels in `printToken` and the header comment. Nothing else. |
+| `scan.h`, `util.h` | Header comment only. |
+
 ## Still to do
 
-- **Operators / special symbols.** TINY has `:= = < + - * / ( ) ;`. C-Minus needs `+ - * / < <= > >= == != = ; , ( ) [ ] { }`. TINY uses `:=` for assignment and `=` for equality; C-Minus uses `=` for assignment and `==` for equality, so the `ASSIGN` / `EQ` rules and their `printToken` output need rethinking.
-- **Comments.** The current `{` rule is TINY's `{ ... }` comment. C-Minus comments are `/* ... */`.
-- **Error handling.** Any unknown character returns `ERROR`. On Linux, a test file with Windows (CRLF) line endings prints an empty `ERROR:` for every line end, because the whitespace rule is `[ \t]+` and does not include `\r`. Either handle `\r` or keep test files LF.
+- **Error handling.** Any unknown character returns `ERROR` (e.g. `#`, `@`, `_`, a lone `!`). An unterminated comment (`/* ...` with no `*/`) is not an error yet: it scans as `/`, `*`, then the words inside.
 - **Numbers and identifiers.** TINY's `{letter}+` and `{digit}+` already match C-Minus (identifiers are letters only, numbers are digits only), so `int2` scanning as `int` + `2` is correct. Just confirm.
 - **Later phase.** Parser (yacc) and syntax tree. The TINY tree types and `printTree` in `globals.h` / `util.c` are untouched.
 
@@ -52,20 +68,20 @@ Converting the TINY flex scanner (Louden) into a C-Minus scanner. The code is in
 cd cminus_scanner
 flex TINY.flex
 gcc -D'strcpy_s(d,n,s)=strcpy(d,s)' lex.yy.c -o scanner
-mkdir -p /tmp/t && cp scanner /tmp/t/ && cp test1.cm /tmp/t/tiny.txt
-cd /tmp/t && ./scanner > /dev/null; cat result.txt
+./scanner test1.cm
+cat result.txt
 ```
 
 - The `-D` flag is only needed because `strcpy_s` is Microsoft-only. On Windows use plain `gcc lex.yy.c -o scanner`.
 - `%option noyywrap` is already in `TINY.flex`.
-- The scanner reads `tiny.txt` from the current folder and writes the token listing to `result.txt` (not the terminal). `main()` returns 1; that is from the original code, not an error.
+- The scanner reads the file you pass on the command line and writes the token listing to `result.txt` in the current folder. The terminal only shows a progress line per token. With no argument or a missing file it prints a message and exits with 1.
 
 ## Notes for teammates
 
 - **File names.** `GLOBALS.H`, `SCAN.H`, `UTIL.C`, `UTIL.H` from the shared folder are lowercase here (`globals.h`, `scan.h`, `util.c`, `util.h`) because `TINY.flex` includes them in lowercase and Linux is case-sensitive. Case-only rename, no effect on Windows. `TINY.flex` keeps its name.
-- **There is no `main.c`.** `main()` is at the bottom of `TINY.flex`. `util.c` is `#include`d into `TINY.flex`, so do not compile `util.c` separately (duplicate symbols).
+- **There is no `main.c`.** `main()` and `getToken()` are at the bottom of `TINY.flex`. `util.c` is `#include`d into `TINY.flex`, so do not compile `util.c` separately (duplicate symbols).
 - **Removed tokens.** `THEN END REPEAT UNTIL READ WRITE` no longer exist in `TokenType`. Do not reference them.
-- **Avoiding merge conflicts.** We all edit the same three files. Person 1 only touched the reserved-word line of the enum (`globals.h` line 32), the reserved-word rules in `TINY.flex`, and the reserved-word cases in `printToken`. Add your tokens on other lines.
+- **Avoiding merge conflicts.** We all edit the same three files. Person 1 only touched the reserved-word line of the enum (`globals.h` line 32), the reserved-word rules in `TINY.flex`, and the reserved-word cases in `printToken`. Person 2 replaced the special-symbols line of the enum, added the symbol and comment rules, and changed the symbol cases in `printToken`. Add your tokens on other lines.
 - **Rule order matters.** Keep the reserved-word rules before the identifier rule. Flex takes the longest match and, on a tie, the first rule.
 - **Line endings.** The source files use Windows (CRLF) line endings. Keep them so diffs stay line-accurate.
 - **Do not commit build output:** `lex.yy.c`, `scanner`, `result.txt` (there is no `.gitignore` yet).

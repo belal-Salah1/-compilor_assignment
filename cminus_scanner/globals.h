@@ -1,6 +1,6 @@
 /****************************************************/
 /* File: globals.h                                  */
-/* Global types and vars for TINY compiler          */
+/* Global types and vars for C-Minus compiler       */
 /* must come before other include files             */
 /* Compiler Construction: Principles and Practice   */
 /* Kenneth C. Louden                                */
@@ -32,8 +32,11 @@ typedef enum
     ELSE,IF,INT,RETURN,VOID,WHILE,
     /* multicharacter tokens */
     ID,NUM,
-    /* special symbols */
-    ASSIGN,EQ,LT,PLUS,MINUS,TIMES,OVER,LPAREN,RPAREN,SEMI
+    /* special symbols and operators */
+    ASSIGN, EQ, LT, LTE, GT, GTE, NEQ,
+    PLUS, MINUS, TIMES, OVER,
+    LPAREN, RPAREN, LBRACKET, RBRACKET,
+    LBRACE, RBRACE, SEMI, COMMA
    } TokenType;
 
  FILE* source; /* source code text file */
