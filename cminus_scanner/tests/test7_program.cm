@@ -1,0 +1,16 @@
+/* Test program: uses every C-Minus token type */
+int v[3];
+
+int f(int a, int b)
+{
+    while (a < b) a = a + 1 * 2 - 3 / 1;
+    if (a >= b) return a; else return b;
+}
+
+void main(void)
+{
+    if (v[0] <= 1) v[1] = f(2, 3);
+    if (v[1] > 0) v[0] = 1;
+    if (v[0] == v[1]) v[2] = 0;
+    if (v[0] != v[2]) return;
+}

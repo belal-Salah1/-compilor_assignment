@@ -1,0 +1,8 @@
+a # b
+x @ y
+$ % & ^ ~ ?
+a | b || c && d
+a!b
+_name
+x := 1
+"text" 'c'

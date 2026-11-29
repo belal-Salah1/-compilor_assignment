@@ -11,7 +11,8 @@ Converting the TINY flex scanner (Louden) into a C-Minus scanner. The code is in
 | `.cm` input file, program-file headers (`globals.h`, `util.c`, `scan.h`, `util.h`) | Done (Person 2) |
 | Comments (`/* ... */`) | Done (added with Person 2's work) |
 | Error handling | Partly done: `\r` is whitespace. Unterminated comment still to do |
-| Numbers and identifiers | Check only (TINY's rules already match) |
+| Numbers and identifiers (`ID`, `NUM`) | Done and tested (Person 3). TINY's rules already match, no code change |
+| Test files and screenshots | Done (Person 3). See [TESTING.md](TESTING.md) |
 | Parser (yacc) and syntax tree | Later phase |
 
 ## Done: reserved words
@@ -59,7 +60,7 @@ Converting the TINY flex scanner (Louden) into a C-Minus scanner. The code is in
 ## Still to do
 
 - **Error handling.** Any unknown character returns `ERROR` (e.g. `#`, `@`, `_`, a lone `!`). An unterminated comment (`/* ...` with no `*/`) is not an error yet: it scans as `/`, `*`, then the words inside.
-- **Numbers and identifiers.** TINY's `{letter}+` and `{digit}+` already match C-Minus (identifiers are letters only, numbers are digits only), so `int2` scanning as `int` + `2` is correct. Just confirm.
+- **Long lexemes.** `tokenString` holds `MAXTOKENLEN` (40) characters, so a longer identifier or number is still one token but its printed text is cut to 40 characters (see test 8 in [TESTING.md](TESTING.md)). Only matters if the parser reads names from `tokenString`.
 - **Later phase.** Parser (yacc) and syntax tree. The TINY tree types and `printTree` in `globals.h` / `util.c` are untouched.
 
 ## Build and run (Linux)
