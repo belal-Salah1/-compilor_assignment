@@ -33,7 +33,7 @@ number      {digit}+       -> NUM
 
 ## How the screenshots were made
 
-Each screenshot shows the input file (`cat -n`), the scanner run, and the scanner's `result.txt`. The text comes from running the real scanner built with the commands under "Run it yourself". It is drawn in a terminal-style page and captured with headless Chrome, so it is not a capture of a live terminal window. The `> /dev/null` in each command only hides the progress messages the scanner also prints to the terminal (a start line, one line per token, and an end line). The token list itself is in `result.txt`.
+Each screenshot shows the input file (`cat -n`), the scanner run, and the scanner's `result.txt`. The text comes from running the real scanner built with the commands under "Run it yourself". It is drawn in a window that looks like VS Code's integrated terminal and captured with headless Chrome, so it is not a capture of a live window. The `> /dev/null` in each command only hides the progress messages the scanner also prints to the terminal (a start line, one line per token, and an end line). The token list itself is in `result.txt`. In screenshot 7 the list is shown with `pr -3 -t -w 120 result.txt`, which prints the same list in three columns so it fits on one screen.
 
 ## The screenshots
 
@@ -97,7 +97,7 @@ Each bad character gives `ERROR: <character>` and the scanner carries on with th
 ### 7. A full program: `tests/test7_program.cm`
 ![full program](screenshots/07_full_program.png)
 
-A small C-Minus program that uses all 6 reserved words, IDs, NUMs and all 19 symbols: 125 tokens, `EOF` on line 17. The output is one list in `result.txt`. It is drawn in three columns here only so it fits in one image. The line number of every token matches the source line shown above it.
+A small C-Minus program that uses all 6 reserved words, IDs, NUMs and all 19 symbols: 125 tokens, `EOF` on line 17. `result.txt` has one token per line. The screenshot prints it with `pr -3 -t -w 120 result.txt` so it appears in three columns. The line number of every token matches the source line shown above it.
 
 ### 8. Length limit: `tests/test8_limits.cm`
 ![length limit](screenshots/08_length_limit.png)
