@@ -1,6 +1,6 @@
 # Testing the C-Minus scanner (Person 3)
 
-Test files: `cminus_scanner/test1.cm` and `cminus_scanner/tests/test2_*.cm` to `test8_*.cm`.
+Test files: `cminus_scanner/test1.cm` and `cminus_scanner/tests/test2_*.cm` to `test9_*.cm`.
 Screenshots: `screenshots/`.
 
 ## Scanner part: identifiers (ID) and numbers (NUM)
@@ -30,6 +30,7 @@ number      {digit}+       -> NUM
 | `ERROR` (illegal characters) | 3, 4, 6 |
 | `EOF` | every test |
 | Comments `/* ... */` (skipped, no token) | 5, 7 |
+| Whitespace: blank, tab, `\r`, `\f`, `\v` (skipped, no token) | 9 |
 
 ## How the screenshots were made
 
@@ -103,6 +104,10 @@ A small C-Minus program that uses all 6 reserved words, IDs, NUMs and all 19 sym
 ![length limit](screenshots/08_length_limit.png)
 
 A 45-letter identifier and a 45-digit number are each still **one token** (`ID` and `NUM`), but the printed text is cut to the first 40 characters. This is TINY's `MAXTOKENLEN 40` (`scan.h`), which sizes `tokenString`. It is a known limit, not changed here. It matters later only if the parser reads names from `tokenString`.
+
+### 9. Whitespace: `tests/test9_whitespace.cm`
+
+No screenshot. The file mixes blanks, a tab, CRLF line endings, a form feed (`\f`) and a vertical tab (`\v`) between the identifiers `a b c d e f g`. Expected `result.txt`: seven `ID` tokens and no `ERROR`, with `a` and `b` on line 1, `c` on line 2, `d e f` on line 3, `g` on line 4 and `EOF` on line 5. Before `\f` and `\v` were added to the `whitespace` rule, each of them came out as `ERROR`.
 
 ## Run it yourself
 

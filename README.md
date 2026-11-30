@@ -10,7 +10,7 @@ Converting the TINY flex scanner (Louden) into a C-Minus scanner. The code is in
 | Operators / special symbols | Done (Person 2) |
 | `.cm` input file, program-file headers (`globals.h`, `util.c`, `scan.h`, `util.h`) | Done (Person 2) |
 | Comments (`/* ... */`) | Done (added with Person 2's work) |
-| Error handling | Partly done: `\r` is whitespace. Unterminated comment still to do |
+| Error handling | Partly done: `\r`, `\f` and `\v` are whitespace. Unterminated comment still to do |
 | Numbers and identifiers (`ID`, `NUM`) | Done and tested (Person 3). TINY's rules already match, no code change |
 | Test files and screenshots | Done (Person 3). See [TESTING.md](TESTING.md) |
 | Parser (yacc) and syntax tree | Later phase |
@@ -44,7 +44,7 @@ Converting the TINY flex scanner (Louden) into a C-Minus scanner. The code is in
 
 - Added the C-Minus symbols `+ - * / < <= > >= == != = ; , ( ) [ ] { }` as tokens, flex rules and `printToken` cases. Each prints as the symbol itself, e.g. `5: <=`.
 - `=` is now `ASSIGN` and `==` is `EQ` (TINY had `:=` and `=`). `{` is now `LBRACE`, no longer TINY's comment start.
-- Comments `/* ... */` are skipped, including multi-line ones (line numbers stay correct). `\r` is now whitespace, so CRLF test files work.
+- Comments `/* ... */` are skipped, including multi-line ones (line numbers stay correct). `\r` is now whitespace, so CRLF test files work. Form feed `\f` and vertical tab `\v` are whitespace too (test 9).
 - `main()` takes the input file as an argument (`./scanner file.cm`) instead of the fixed `tiny.txt`. `tiny.txt` is no longer read.
 - Header comments in `globals.h`, `util.c`, `scan.h`, `util.h` and `TINY.flex` now say C-Minus.
 
@@ -53,7 +53,7 @@ Converting the TINY flex scanner (Louden) into a C-Minus scanner. The code is in
 | File | Change |
 |---|---|
 | `globals.h` | Special-symbols line of the enum replaced with `ASSIGN, EQ, LT, LTE, GT, GTE, NEQ, PLUS, MINUS, TIMES, OVER, LPAREN, RPAREN, LBRACKET, RBRACKET, LBRACE, RBRACE, SEMI, COMMA`. Header comment. |
-| `TINY.flex` | Symbol rules and the `/* ... */` rule added (before the identifier rule), TINY's `:=`, `=` and `{` rules removed, whitespace is `[ \t\r]+`, `getToken()` and `main()` rewritten. |
+| `TINY.flex` | Symbol rules and the `/* ... */` rule added (before the identifier rule), TINY's `:=`, `=` and `{` rules removed, whitespace is `[ \t\r\f\v]+`, `getToken()` and `main()` rewritten. |
 | `util.c` | The symbol `case` labels in `printToken` and the header comment. Nothing else. |
 | `scan.h`, `util.h` | Header comment only. |
 

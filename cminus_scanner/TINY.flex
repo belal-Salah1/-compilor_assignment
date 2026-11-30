@@ -17,7 +17,7 @@ number      {digit}+
 letter      [a-zA-Z]
 identifier  {letter}+
 newline     \n
-whitespace  [ \t\r]+
+whitespace  [ \t\r\f\v]+
 
 %option noyywrap
 
