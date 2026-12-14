@@ -91,6 +91,21 @@ Converting the TINY flex scanner (Louden) into a C-Minus scanner. The code is in
 
 ## Build and run (Linux)
 
+### Quick way: `run.sh`
+
+`run.sh` builds the scanner and prints the tokens in one step:
+
+```bash
+cd cminus_scanner
+./run.sh                          # scan test1.cm
+./run.sh tests/test7_program.cm   # scan one file
+./run.sh all                      # scan every test file
+```
+
+It rebuilds from `TINY.flex` every time, so it always runs the latest code, and it prints `result.txt` for you. It also works from the top folder (`cminus_scanner/run.sh tests/test6_errors.cm`).
+
+### Step by step
+
 ```bash
 cd cminus_scanner
 flex TINY.flex
@@ -110,6 +125,6 @@ cat result.txt
 - **Removed tokens.** `THEN END REPEAT UNTIL READ WRITE` no longer exist in `TokenType`. Do not reference them.
 - **Avoiding merge conflicts.** We all edit the same three files. Person 1 only touched the reserved-word line of the enum (`globals.h` line 32), the reserved-word rules in `TINY.flex`, and the reserved-word cases in `printToken`. Person 2 replaced the special-symbols line of the enum, added the symbol and comment rules, and changed the symbol cases in `printToken`. Add your tokens on other lines.
 - **Rule order matters.** Keep the reserved-word rules before the identifier rule. Flex takes the longest match and, on a tie, the first rule.
-- **One flex file, no Makefile.** `TINY.flex` is the only flex file (do not rename it to `cminus.l`), and the `flex` and `gcc` commands under "Build and run" are the whole build.
-- **Line endings.** The source files use Windows (CRLF) line endings. Keep them so diffs stay line-accurate.
+- **One flex file, no Makefile.** `TINY.flex` is the only flex file (do not rename it to `cminus.l`), and the `flex` and `gcc` commands under "Build and run" are the whole build. `run.sh` only runs those same commands.
+- **Line endings.** The source files use Windows (CRLF) line endings. Keep them so diffs stay line-accurate. `run.sh` is the exception: it must keep Linux (LF) line endings, or bash cannot run it.
 - **Do not commit build output:** `lex.yy.c`, `scanner`, `result.txt` (there is no `.gitignore` yet).

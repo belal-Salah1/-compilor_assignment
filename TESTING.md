@@ -120,6 +120,16 @@ Other inputs that were checked by hand: `/*`, `/* abc *` and `/*/` are unclosed 
 
 ## Run it yourself
 
+The quick way is `run.sh`, which builds the scanner and prints the tokens:
+
+```bash
+cd cminus_scanner
+./run.sh tests/test3_identifiers.cm   # one test
+./run.sh all                          # all tests, one after the other
+```
+
+Or step by step:
+
 ```bash
 cd cminus_scanner
 flex TINY.flex
