@@ -19,12 +19,13 @@
 #include "util.h"
 
 
-/* Procedure printToken prints a token 
+/* Procedure printToken prints a token
  * and its lexeme to the listing file
  */
 void printToken( TokenType token, const char* tokenString )
 { switch (token)
-  { case ELSE:
+  { /* reserved words: print the word itself */
+    case ELSE:
     case IF:
     case INT:
     case RETURN:
@@ -33,6 +34,7 @@ void printToken( TokenType token, const char* tokenString )
       fprintf(listing,
          "reserved word: %s\n",tokenString);
       break;
+    /* symbols and operators: print the symbol */
     case ASSIGN: fprintf(listing,"=\n"); break;
     case EQ: fprintf(listing,"==\n"); break;
     case NEQ: fprintf(listing,"!=\n"); break;
@@ -53,6 +55,7 @@ void printToken( TokenType token, const char* tokenString )
     case TIMES: fprintf(listing,"*\n"); break;
     case OVER: fprintf(listing,"/\n"); break;
     case ENDFILE: fprintf(listing,"EOF\n"); break;
+    /* numbers and identifiers: print the kind and the text */
     case NUM:
       fprintf(listing,
           "NUM, val= %s\n",tokenString);
@@ -61,6 +64,7 @@ void printToken( TokenType token, const char* tokenString )
       fprintf(listing,
           "ID, name= %s\n",tokenString);
       break;
+    /* invalid character or unclosed comment */
     case ERROR:
       fprintf(listing,
           "ERROR: %s\n",tokenString);
@@ -69,6 +73,9 @@ void printToken( TokenType token, const char* tokenString )
       fprintf(listing,"Unknown token: %d\n",token);
   }
 }
+
+/* Everything below is kept from TINY for the later  */
+/* parsing phase. The scanner does not use it.       */
 
 /* Function newStmtNode creates a new statement
  * node for syntax tree construction
@@ -88,7 +95,7 @@ TreeNode * newStmtNode(StmtKind kind)
   return t;
 }
 
-/* Function newExpNode creates a new expression 
+/* Function newExpNode creates a new expression
  * node for syntax tree construction
  */
 TreeNode * newExpNode(ExpKind kind)
@@ -109,6 +116,7 @@ TreeNode * newExpNode(ExpKind kind)
 
 /* Function copyString allocates and makes a new
  * copy of an existing string
+ * (strcpy_s is Microsoft-only; see the README for building on Linux)
  */
 char * copyString(char * s)
 { int n;
@@ -138,7 +146,7 @@ static void printSpaces(void)
     fprintf(listing," ");
 }
 
-/* procedure printTree prints a syntax tree to the 
+/* procedure printTree prints a syntax tree to the
  * listing file using indentation to indicate subtrees
  */
 void printTree( TreeNode * tree )

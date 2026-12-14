@@ -15,6 +15,7 @@
 /*   Omar Abdulhamed (200040393)                    */
 /****************************************************/
 
+/* Include guard: stops this file from being included twice. */
 #ifndef _GLOBALS_H_
 #define _GLOBALS_H_
 
@@ -23,6 +24,7 @@
 #include <ctype.h>   /* Checking letters and digits, like isdigit and isalpha. */
 #include <string.h>  /* Working with strings, like strlen and strcpy. */
 
+/* C has no true/false, so define them as 1 and 0. */
 #ifndef FALSE
 #define FALSE 0
 #endif
@@ -34,29 +36,34 @@
 /* MAXRESERVED = the number of reserved words */
 #define MAXRESERVED 6
 
-typedef enum 
-    /* book-keeping tokens */
+/* TokenType lists every kind of token the scanner can return. */
+typedef enum
+    /* book-keeping tokens: end of file and invalid input */
    {ENDFILE,ERROR,
     /* reserved words */
     ELSE,IF,INT,RETURN,VOID,WHILE,
-    /* multicharacter tokens */
+    /* multicharacter tokens: numbers and names */
     ID,NUM,
     /* special symbols and operators */
-    ASSIGN, EQ, LT, LTE, GT, GTE, NEQ,
-    PLUS, MINUS, TIMES, OVER,
-    LPAREN, RPAREN, LBRACKET, RBRACKET,
-    LBRACE, RBRACE, SEMI, COMMA
+    ASSIGN, EQ, LT, LTE, GT, GTE, NEQ,      /* =  ==  <  <=  >  >=  != */
+    PLUS, MINUS, TIMES, OVER,               /* +  -  *  /              */
+    LPAREN, RPAREN, LBRACKET, RBRACKET,     /* (  )  [  ]              */
+    LBRACE, RBRACE, SEMI, COMMA             /* {  }  ;  ,              */
    } TokenType;
 
- FILE* source; /* source code text file */
- FILE* listing; /* listing output text file */
-extern FILE* code; /* code text file for TM simulator */
+ FILE* source; /* source code text file (not used: flex reads from yyin) */
+ FILE* listing; /* listing output text file (result.txt) */
+extern FILE* code; /* code text file for TM simulator (not used by the scanner) */
 
 int lineno; /* source line number for listing */
 
 /**************************************************/
 /***********   Syntax tree for parsing ************/
 /**************************************************/
+
+/* Note: the scanner does not use anything from here down.   */
+/* The syntax tree and the flags below are kept from TINY    */
+/* for the later parsing phase.                              */
 
 typedef enum {StmtK,ExpK} NodeKind;
 typedef enum {IfK,RepeatK,AssignK,ReadK,WriteK} StmtKind;
@@ -112,5 +119,5 @@ extern int TraceAnalyze;
 extern int TraceCode;
 
 /* Error = TRUE prevents further passes if an error occurs */
-extern int Error; 
+extern int Error;
 #endif
