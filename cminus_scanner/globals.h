@@ -18,10 +18,10 @@
 #ifndef _GLOBALS_H_
 #define _GLOBALS_H_
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <ctype.h>
-#include <string.h>
+#include <stdio.h>   /* File handling and printing, like printf, fprintf and fopen. */
+#include <stdlib.h>  /* General utilities, like malloc and exit. */
+#include <ctype.h>   /* Checking letters and digits, like isdigit and isalpha. */
+#include <string.h>  /* Working with strings, like strlen and strcpy. */
 
 #ifndef FALSE
 #define FALSE 0
