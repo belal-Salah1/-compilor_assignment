@@ -1,6 +1,6 @@
 # Testing the C-Minus scanner (Person 3)
 
-Test files: `cminus_scanner/test1.cm` and `cminus_scanner/tests/test2_*.cm` to `test8_*.cm`.
+Test files: `cminus_scanner/test1.cm` and `cminus_scanner/tests/test2_*.cm` to `test10_*.cm`.
 Screenshots: `screenshots/`.
 
 ## Scanner part: identifiers (ID) and numbers (NUM)
@@ -30,10 +30,12 @@ number      {digit}+       -> NUM
 | `ERROR` (illegal characters) | 3, 4, 6 |
 | `EOF` | every test |
 | Comments `/* ... */` (skipped, no token) | 5, 7 |
+| Whitespace: blank, tab, `\r`, `\f`, `\v` (skipped, no token) | 9 |
+| Unclosed comment: `/*` with no `*/` before the end of the file (one `ERROR` token) | 10 |
 
 ## How the screenshots were made
 
-Each screenshot shows the input file (`cat -n`), the scanner run, and the scanner's `result.txt`. The text comes from running the real scanner built with the commands under "Run it yourself". It is drawn in a window that looks like VS Code's integrated terminal and captured with headless Chrome, so it is not a capture of a live window. The `> /dev/null` in each command only hides the progress messages the scanner also prints to the terminal (a start line, one line per token, and an end line). The token list itself is in `result.txt`. In screenshot 7 the list is shown with `pr -3 -t -w 120 result.txt`, which prints the same list in three columns so it fits on one screen.
+Each screenshot shows the input file (`cat -n`; `cat -nA` in screenshot 9, so tabs, carriage returns, form feed and vertical tab show as `^I`, `^M`, `^L`, `^K`), the scanner run, and the scanner's `result.txt`. The text comes from running the real scanner built with the commands under "Run it yourself". It is drawn in a window that looks like VS Code's integrated terminal and captured with headless Chrome, so it is not a capture of a live window. The `> /dev/null` in each command only hides the progress messages the scanner also prints to the terminal (a start line, one line per token, and an end line). The token list itself is in `result.txt`. In screenshot 7 the list is shown with `pr -3 -t -w 120 result.txt`, which prints the same list in three columns so it fits on one screen.
 
 ## The screenshots
 
@@ -103,6 +105,18 @@ A small C-Minus program that uses all 6 reserved words, IDs, NUMs and all 19 sym
 ![length limit](screenshots/08_length_limit.png)
 
 A 45-letter identifier and a 45-digit number are each still **one token** (`ID` and `NUM`), but the printed text is cut to the first 40 characters. This is TINY's `MAXTOKENLEN 40` (`scan.h`), which sizes `tokenString`. It is a known limit, not changed here. It matters later only if the parser reads names from `tokenString`.
+
+### 9. Whitespace: `tests/test9_whitespace.cm`
+![whitespace](screenshots/09_whitespace.png)
+
+The file mixes blanks, a tab (`^I`), CRLF line endings (`^M$`), a form feed (`^L`, `\f`) and a vertical tab (`^K`, `\v`) between the identifiers `a b c d e f g`. The result is seven `ID` tokens and no `ERROR`, with `a` and `b` on line 1, `c` on line 2, `d e f` on line 3, `g` on line 4 and `EOF` on line 5. Before `\f` and `\v` were added to the `whitespace` rule, each of them came out as `ERROR`.
+
+### 10. Unclosed comment: `tests/test10_unclosed_comment.cm`
+![unclosed comment](screenshots/10_unclosed_comment.png)
+
+The comment opened on line 2 never ends, so everything after `/*` is part of it, including `int y;` and `y = 5;`. Only the tokens before it come out (`int`, `x`, `;`), then one `ERROR: Unclosed comment (opened line 2)` and `EOF`. The comment text produces no tokens. The `ERROR` and `EOF` are on line 5 because the scanner counted the 4 lines of the file (it ends with a newline) while skipping the comment, while the message says where the comment opened.
+
+Other inputs that were checked by hand: `/*`, `/* abc *` and `/*/` are unclosed (`ERROR`, then `EOF`). `a /* x **/ b` is closed, so only `a` and `b` come out. `a /* x */ b /* never closed` gives `a`, `b`, then the error. In `a /* x /* y */ z */ b` the comment ends at the first `*/` (comments do not nest), so `z`, `*` and `/` come out as tokens.
 
 ## Run it yourself
 

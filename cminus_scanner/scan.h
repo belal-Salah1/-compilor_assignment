@@ -3,6 +3,15 @@
 /* The scanner interface for the C-Minus compiler   */
 /* Compiler Construction: Principles and Practice   */
 /* Kenneth C. Louden                                */
+/* Modified for the C-Minus scanner project         */
+/* Course: CS-352 Compiler Design (MUST)            */
+/* Date: November 2026                              */
+/* Team:                                            */
+/*   Belal Salah Mowaad (200047818)                 */
+/*   Mohamed Ahmed (200042798)                      */
+/*   Alaa Elzarif (200030800)                       */
+/*   Muhammad Ahmed Muhammad (200039170)            */
+/*   Omar Abdulhamed (200040393)                    */
 /****************************************************/
 
 #ifndef _SCAN_H_

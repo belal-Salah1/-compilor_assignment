@@ -1,6 +1,15 @@
 /****************************************************/
 /* File: TINY.flex                                  */
 /* Lex specification for C-Minus                    */
+/* Modified for the C-Minus scanner project         */
+/* Course: CS-352 Compiler Design (MUST)            */
+/* Date: November 2026                              */
+/* Team:                                            */
+/*   Belal Salah Mowaad (200047818)                 */
+/*   Mohamed Ahmed (200042798)                      */
+/*   Alaa Elzarif (200030800)                       */
+/*   Muhammad Ahmed Muhammad (200039170)            */
+/*   Omar Abdulhamed (200040393)                    */
 /****************************************************/
 
 %{
@@ -10,6 +19,10 @@
 #include "util.c"
 
 char tokenString[MAXTOKENLEN+1];
+
+/* set when a comment reaches end of file without */
+static int unclosedComment = 0;
+static int commentStartLine = 0;
 %}
 
 digit       [0-9]
@@ -17,8 +30,9 @@ number      {digit}+
 letter      [a-zA-Z]
 identifier  {letter}+
 newline     \n
-whitespace  [ \t\r]+
+whitespace  [ \t\r\f\v]+
 
+%x COMMENT
 %option noyywrap
 
 %%
@@ -52,11 +66,14 @@ whitespace  [ \t\r]+
 ";"             {return SEMI;}
 ","             {return COMMA;}
 
-"/*"([^*]|\*+[^*/])*\*+"/" {
-                    int i;
-                    for(i = 0; i < yyleng; i++)
-                        if(yytext[i] == '\n')
-                            lineno++;
+"/*"            {commentStartLine = lineno; BEGIN(COMMENT);}
+<COMMENT>"*/"   {BEGIN(INITIAL);}
+<COMMENT>\n     {lineno++;}
+<COMMENT>.      {/* skip comment text */}
+<COMMENT><<EOF>> {
+                    BEGIN(INITIAL);
+                    unclosedComment = 1;
+                    return ERROR;
                 }
 
 {number}        {return NUM;}
@@ -64,6 +81,8 @@ whitespace  [ \t\r]+
 
 {newline}       {lineno++;}
 {whitespace}    {/* skip whitespace */}
+
+<<EOF>>         {return ENDFILE;}
 
 .               {return ERROR;}
 
@@ -75,7 +94,14 @@ TokenType getToken(void)
 
     currentToken = yylex();
 
-    snprintf(tokenString, MAXTOKENLEN + 1, "%s", yytext);
+    if(unclosedComment)
+    {
+        snprintf(tokenString, MAXTOKENLEN + 1,
+                 "Unclosed comment (opened line %d)", commentStartLine);
+        unclosedComment = 0;
+    }
+    else
+        snprintf(tokenString, MAXTOKENLEN + 1, "%s", yytext);
 
     fprintf(listing, "\t%d: ", lineno);
     printToken(currentToken, tokenString);
