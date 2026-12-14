@@ -5,7 +5,7 @@
 /* Compiler Construction: Principles and Practice   */
 /* Kenneth C. Louden                                */
 /* Modified for the C-Minus scanner project         */
-/* Course: CS-352 Compiler Design (MUST)            */
+/* Course: CS.411 Compiler Design (MUST)            */
 /* Date: November 2026                              */
 /* Team:                                            */
 /*   Belal Salah Mowaad (200047818)                 */

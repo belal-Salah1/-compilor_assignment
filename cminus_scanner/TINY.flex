@@ -2,7 +2,7 @@
 /* File: TINY.flex                                  */
 /* Lex specification for C-Minus                    */
 /* Modified for the C-Minus scanner project         */
-/* Course: CS-352 Compiler Design (MUST)            */
+/* Course: CS.411 Compiler Design (MUST)            */
 /* Date: November 2026                              */
 /* Team:                                            */
 /*   Belal Salah Mowaad (200047818)                 */
